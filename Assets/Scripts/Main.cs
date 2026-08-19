@@ -10,6 +10,10 @@ public class Main : MonoBehaviour
     {
         CrashProbe.Initialize();
         CrashProbe.Breadcrumb("main.awake");
+        if (GetComponent<HapticFeedbackReceiver>() == null)
+        {
+            gameObject.AddComponent<HapticFeedbackReceiver>();
+        }
         DebugManager.instance.enableRuntimeUI = false;
         Application.logMessageReceived += OnLogMessageReceived;
         XRSettings.eyeTextureResolutionScale = 1.5f;
@@ -35,21 +39,11 @@ public class Main : MonoBehaviour
     private void OnEnable()
     {
         CrashProbe.Lifecycle("enable");
-        if (Application.platform == RuntimePlatform.Android)
-        {
-            Debug.Log("OnEnable");
-            PXR_Enterprise.OpenVSTCamera();
-        }
     }
 
     private void OnDisable()
     {
         CrashProbe.Lifecycle("disable");
-        if (Application.platform == RuntimePlatform.Android)
-        {
-            Debug.Log("OnDisable");
-            PXR_Enterprise.CloseVSTCamera();
-        }
     }
 
     private void OnApplicationPause(bool pauseStatus)
@@ -58,7 +52,6 @@ public class Main : MonoBehaviour
         Debug.Log("OnApplicationPause " + pauseStatus);
         if (pauseStatus)
         {
-            PXR_Enterprise.CloseVSTCamera();
             PXR_Enterprise.SwitchSystemFunction(SystemFunctionSwitchEnum.SFS_SECURITY_ZONE_PERMANENTLY,
                 SwitchEnum.S_ON);
         }
@@ -68,9 +61,6 @@ public class Main : MonoBehaviour
             //Closing the security fence is only effective on B-end devices.
             PXR_Enterprise.SwitchSystemFunction(SystemFunctionSwitchEnum.SFS_SECURITY_ZONE_PERMANENTLY,
                 SwitchEnum.S_OFF);
-            bool openVstRes = PXR_Enterprise.OpenVSTCamera();
-
-            Debug.Log("openVstRes:" + openVstRes);
         }
     }
 
